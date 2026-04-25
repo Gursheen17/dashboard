@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Progress Summary</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f0d;
+    --surface: #161814;
+    --surface2: #1d1f1b;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6df;
+    --text2: #8a8880;
+    --text3: #565450;
+    --green: #a8d86e;
+    --green-dim: #3b6d11;
+    --green-muted: rgba(168,216,110,0.12);
+    --amber: #f0c060;
+    --amber-dim: #7a5a1a;
+    --amber-muted: rgba(240,192,96,0.1);
+    --red: #e07060;
+    --red-muted: rgba(224,112,96,0.1);
+    --teal: #5ec8b0;
+    --teal-muted: rgba(94,200,176,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2.5rem 2rem;
+  }
+
+  .page { max-width: 900px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .header-left {}
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .header h1 em { font-style: italic; color: var(--green); }
+  .overall-score {
+    text-align: right;
+  }
+  .score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .score-label { font-size: 11px; color: var(--text3); margin-top: 4px; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; }
+
+  /* Metrics row */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .metric-card:nth-child(1) { animation-delay: 0.07s; }
+  .metric-card:nth-child(2) { animation-delay: 0.12s; }
+  .metric-card:nth-child(3) { animation-delay: 0.17s; }
+  .metric-card:nth-child(4) { animation-delay: 0.22s; }
+  .metric-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .metric-value { font-size: 24px; font-weight: 500; color: var(--text); line-height: 1; }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.red { color: var(--red); }
+  .metric-delta { font-size: 11px; color: var(--text3); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+
+  /* Two-column layout */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .card.delay1 { animation-delay: 0.25s; }
+  .card.delay2 { animation-delay: 0.3s; }
+  .card.delay3 { animation-delay: 0.35s; }
+  .card.delay4 { animation-delay: 0.4s; }
+  .card.delay5 { animation-delay: 0.45s; }
+  .card-title {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title span { color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0; text-transform: none; }
+
+  /* Bar chart */
+  .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 100px; margin-bottom: 6px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity 0.2s; position: relative; cursor: default; }
+  .bar:hover { opacity: 0.8; }
+  .bar.green-bar { background: var(--green); }
+  .bar.dim-bar { background: var(--surface2); border: 0.5px solid var(--border2); }
+  .bar-day { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .bar-val { font-size: 10px; color: var(--text2); font-family: 'DM Mono', monospace; }
+
+  /* Habit rows */
+  .habit-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .habit-item:last-child { border-bottom: none; }
+  .habit-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .habit-name { font-size: 13px; color: var(--text); flex: 1; }
+  .habit-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); margin-right: 8px; }
+  .habit-bar-wrap { width: 80px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .habit-bar-fill { height: 100%; border-radius: 2px; background: var(--green); }
+  .habit-bar-fill.mid { background: var(--amber); }
+  .habit-bar-fill.low { background: var(--red); }
+
+  /* Donut */
+  .donut-wrap { display: flex; align-items: center; gap: 1.5rem; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { color: var(--text2); flex: 1; }
+  .legend-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+
+  /* Timeline / streak */
+  .streak-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .streak-day { width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-family: 'DM Mono', monospace; }
+  .streak-day.s-done { background: var(--green-muted); color: var(--green); border: 0.5px solid var(--green-dim); }
+  .streak-day.s-miss { background: var(--surface2); color: var(--text3); border: 0.5px solid var(--border); }
+  .streak-day.s-rest { background: transparent; color: var(--text3); border: 0.5px dashed var(--border); }
+
+  /* Insights */
+  .insight { display: flex; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); align-items: flex-start; }
+  .insight:last-child { border-bottom: none; }
+  .insight-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .insight-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .insight-text strong { color: var(--text); font-weight: 500; }
+
+  /* Goals */
+  .goal-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
+  .goal-item:last-child { border-bottom: none; }
+  .goal-name { font-size: 13px; color: var(--text2); flex: 1; }
+  .goal-chip {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+  .chip-done { background: var(--green-muted); color: var(--green); border: 0.5px solid var(--green-dim); }
+  .chip-prog { background: var(--amber-muted); color: var(--amber); border: 0.5px solid var(--amber-dim); }
+  .chip-miss { background: var(--red-muted); color: var(--red); border: 0.5px solid rgba(224,112,96,0.3); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ring-text { font-family: 'DM Serif Display', serif; font-size: 18px; fill: var(--text); }
+  .ring-sub { font-family: 'DM Mono', monospace; font-size: 9px; fill: var(--text3); }
+
+  @media (max-width: 680px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="week-label">Week 17 &nbsp;·&nbsp; Apr 19 – Apr 25, 2026</div>
+      <h1>Weekly<br><em>Progress</em> Summary</h1>
+    </div>
+    <div class="overall-score">
+      <div class="score-num" id="score-num">0%</div>
+      <div class="score-label">overall score</div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Habits done</div>
+      <div class="metric-value green">34 <span style="font-size:14px;color:var(--text3)">/ 42</span></div>
+      <div class="metric-delta"><span class="delta-up">↑ 4</span> vs last week</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Best streak</div>
+      <div class="metric-value amber">21 days</div>
+      <div class="metric-delta"><span class="delta-up">↑ 3</span> days longer</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Goals hit</div>
+      <div class="metric-value green">5 <span style="font-size:14px;color:var(--text3)">/ 6</span></div>
+      <div class="metric-delta"><span class="delta-up">↑ 1</span> vs last week</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Missed days</div>
+      <div class="metric-value red">3</div>
+      <div class="metric-delta"><span class="delta-down">↑ 1</span> more than last</div>
+    </div>
+  </div>
+
+  <!-- Row: Bar chart + Donut -->
+  <div class="grid3">
+
+    <!-- Daily completions bar chart -->
+    <div class="card delay1">
+      <div class="card-title">Daily completions <span>this week</span></div>
+      <div class="bar-chart" id="bar-chart"></div>
+      <div style="display:flex;gap:6px;" id="bar-labels"></div>
+    </div>
+
+    <!-- Category donut -->
+    <div class="card delay2">
+      <div class="card-title">By category</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#1d1f1b" stroke-width="14"/>
+          <!-- segments: green 52%, amber 24%, teal 14%, red 10% -->
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#a8d86e" stroke-width="14"
+            stroke-dasharray="117.3 226.1" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#f0c060" stroke-width="14"
+            stroke-dasharray="54.2 289.2" stroke-dashoffset="-117.3" transform="rotate(-90 45 45)"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#5ec8b0" stroke-width="14"
+            stroke-dasharray="31.6 311.8" stroke-dashoffset="-171.5" transform="rotate(-90 45 45)"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#e07060" stroke-width="14"
+            stroke-dasharray="22.6 320.8" stroke-dashoffset="-203.1" transform="rotate(-90 45 45)"/>
+          <text x="45" y="42" text-anchor="middle" class="ring-text">34</text>
+          <text x="45" y="53" text-anchor="middle" class="ring-sub">COMPLETED</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#a8d86e"></div><span class="legend-label">Health</span><span class="legend-val">52%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f0c060"></div><span class="legend-label">Mind</span><span class="legend-val">24%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#5ec8b0"></div><span class="legend-label">Body</span><span class="legend-val">14%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e07060"></div><span class="legend-label">Other</span><span class="legend-val">10%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row: Habits + Goals -->
+  <div class="grid2">
+
+    <!-- Habit breakdown -->
+    <div class="card delay3">
+      <div class="card-title">Habit breakdown <span>weekly rate</span></div>
+      <div id="habits-breakdown"></div>
+    </div>
+
+    <!-- Goals -->
+    <div class="card delay4">
+      <div class="card-title">Weekly goals</div>
+      <div id="goals-list"></div>
+    </div>
+  </div>
+
+  <!-- Row: Streak calendar + Insights -->
+  <div class="grid2">
+
+    <!-- 4-week streak calendar -->
+    <div class="card delay5">
+      <div class="card-title">30-day streak view <span>last 4 weeks</span></div>
+      <div style="display:flex;gap:16px;margin-bottom:8px;">
+        <span style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--green-muted);border:0.5px solid var(--green-dim);display:inline-block;"></span> Done</span>
+        <span style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--surface2);border:0.5px solid var(--border);display:inline-block;"></span> Missed</span>
+        <span style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;border:0.5px dashed var(--border);display:inline-block;"></span> Rest</span>
+      </div>
+      <div id="streak-grid"></div>
+    </div>
+
+    <!-- Insights -->
+    <div class="card delay5" style="animation-delay:0.5s">
+      <div class="card-title">Insights</div>
+      <div id="insights-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Bar chart
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const vals = [5,6,4,6,5,4,4];
+const maxVal = 6;
+const chart = document.getElementById('bar-chart');
+const labelsEl = document.getElementById('bar-labels');
+vals.forEach((v,i) => {
+  const col = document.createElement('div');
+  col.className = 'bar-col';
+  const pct = Math.round(v/maxVal*100);
+  const isToday = i === 6;
+  const bar = document.createElement('div');
+  bar.className = `bar ${isToday ? 'dim-bar' : 'green-bar'}`;
+  bar.style.height = pct + '%';
+  const valEl = document.createElement('div');
+  valEl.className = 'bar-val';
+  valEl.textContent = v;
+  col.appendChild(valEl);
+  col.appendChild(bar);
+  chart.appendChild(col);
+  const lbl = document.createElement('div');
+  lbl.style.flex = '1';
+  lbl.style.textAlign = 'center';
+  lbl.style.fontSize = '10px';
+  lbl.style.color = isToday ? 'var(--green)' : 'var(--text3)';
+  lbl.style.fontFamily = 'DM Mono, monospace';
+  lbl.textContent = days[i];
+  labelsEl.appendChild(lbl);
+});
+
+// Habit breakdown
+const habits = [
+  { name: 'Morning run', pct: 86, level: 'high' },
+  { name: 'Meditate 10 min', pct: 100, level: 'high' },
+  { name: 'Read 30 min', pct: 71, level: 'mid' },
+  { name: 'Drink 2L water', pct: 100, level: 'high' },
+  { name: 'No social media', pct: 43, level: 'low' },
+  { name: 'Journaling', pct: 71, level: 'mid' },
+];
+const icons = ['🏃','🧘','📖','💧','📵','📓'];
+const iconBgs = ['rgba(168,216,110,0.1)','rgba(94,200,176,0.1)','rgba(240,192,96,0.1)','rgba(94,200,176,0.15)','rgba(224,112,96,0.1)','rgba(168,216,110,0.08)'];
+const hEl = document.getElementById('habits-breakdown');
+habits.forEach((h,i) => {
+  const row = document.createElement('div');
+  row.className = 'habit-item';
+  const barClass = h.level === 'high' ? '' : h.level === 'mid' ? ' mid' : ' low';
+  row.innerHTML = `
+    <div class="habit-icon" style="background:${iconBgs[i]}">${icons[i]}</div>
+    <div class="habit-name">${h.name}</div>
+    <div class="habit-pct">${h.pct}%</div>
+    <div class="habit-bar-wrap"><div class="habit-bar-fill${barClass}" style="width:${h.pct}%"></div></div>
+  `;
+  hEl.appendChild(row);
+});
+
+// Goals
+const goals = [
+  { name: 'Run 3x this week', status: 'done' },
+  { name: 'Zero missed meditations', status: 'done' },
+  { name: 'Read every day', status: 'prog' },
+  { name: 'Sleep before midnight', status: 'done' },
+  { name: 'No junk food days ≥3', status: 'done' },
+  { name: 'Reduce screen time', status: 'miss' },
+];
+const gEl = document.getElementById('goals-list');
+goals.forEach(g => {
+  const item = document.createElement('div');
+  item.className = 'goal-item';
+  const chip = g.status === 'done' ? '<span class="goal-chip chip-done">Achieved</span>'
+    : g.status === 'prog' ? '<span class="goal-chip chip-prog">On track</span>'
+    : '<span class="goal-chip chip-miss">Missed</span>';
+  item.innerHTML = `<span class="goal-name">${g.name}</span>${chip}`;
+  gEl.appendChild(item);
+});
+
+// Streak grid
+const seed = 7;
+function srnd(n) { return ((Math.sin(n*127.1+seed)*43758.5453)%1+1)%1; }
+const streakEl = document.getElementById('streak-grid');
+const weekLabels = ['W14','W15','W16','W17'];
+weekLabels.forEach((wl, wi) => {
+  const row = document.createElement('div');
+  row.style.display = 'flex';
+  row.style.alignItems = 'center';
+  row.style.gap = '4px';
+  row.style.marginBottom = '5px';
+  const lbl = document.createElement('div');
+  lbl.style.fontSize = '9px';
+  lbl.style.color = 'var(--text3)';
+  lbl.style.fontFamily = 'DM Mono, monospace';
+  lbl.style.width = '22px';
+  lbl.textContent = wl;
+  row.appendChild(lbl);
+  for(let d=0;d<7;d++){
+    const idx = wi*7+d;
+    const r = srnd(idx);
+    const isThisWeek = wi === 3;
+    const isToday = wi === 3 && d === 6;
+    let cls;
+    if(isToday) cls = 's-miss';
+    else if(isThisWeek && d === 5) cls = 's-rest';
+    else cls = r > 0.25 ? 's-done' : (r > 0.1 ? 's-miss' : 's-rest');
+    const cell = document.createElement('div');
+    cell.className = `streak-day ${cls}`;
+    cell.textContent = days[d][0];
+    row.appendChild(cell);
+  }
+  streakEl.appendChild(row);
+});
+
+// Insights
+const insights = [
+  { color: '#a8d86e', text: '<strong>Meditation streak is your strongest</strong> — 21 days unbroken, a personal best.' },
+  { color: '#f0c060', text: '<strong>Weekends are your weak spot</strong> — completion drops to 67% on Sat–Sun vs 91% weekdays.' },
+  { color: '#5ec8b0', text: '<strong>Water & meditation are perfect</strong> — 100% completion rate both habits this week.' },
+  { color: '#e07060', text: '<strong>Social media goal slipping</strong> — only 3 of 7 days met. Consider an app blocker.' },
+  { color: '#a8d86e', text: '<strong>Best week in the last month</strong> — 34 completions beats your Apr avg of 29.' },
+];
+const iEl = document.getElementById('insights-list');
+insights.forEach(ins => {
+  const item = document.createElement('div');
+  item.className = 'insight';
+  item.innerHTML = `<div class="insight-dot" style="background:${ins.color}"></div><div class="insight-text">${ins.text}</div>`;
+  iEl.appendChild(item);
+});
+
+// Animated score counter
+const target = 81;
+let current = 0;
+const el = document.getElementById('score-num');
+const interval = setInterval(() => {
+  current = Math.min(current + 2, target);
+  el.textContent = current + '%';
+  if(current >= target) clearInterval(interval);
+}, 18);
+</script>
+</body>
+</html>
